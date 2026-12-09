@@ -7,6 +7,7 @@ import { Ledger } from '../workbench/ledger.js';
 import { Studio } from '../workbench/service.js';
 import { close, createWorkbench, listen } from '../workbench/http.js';
 import { inspectJourney, launchBrowser, verifyParity } from './browser.js';
+import { verifyExercise } from './exercise005.js';
 
 function get(origin, path) {
   return fetch(origin + path);
@@ -81,11 +82,13 @@ export async function verify() {
     const split = await inspectJourney(browser, origin, 'split');
     verifyParity(full, split);
     const publication = await testPublication(origin, ledgerPath);
+    const exercise005 = await verifyExercise(browser, { quiet: true });
     console.log(JSON.stringify({
       chromium: browser.version(),
       full: summarize(full),
       split: summarize(split),
       publication,
+      exercise005,
     }, null, 2));
   } finally {
     if (browser) await browser.close();

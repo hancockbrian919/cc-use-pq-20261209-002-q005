@@ -125,10 +125,13 @@ export class Ledger {
       note: version.note,
       count: version.snapshot.bindings.length,
       device: version.snapshot.device,
+      mergeBasis: version.mergeBasis
+        ? { kind: version.mergeBasis.kind ?? 'merge', baseVersion: version.mergeBasis.baseVersion, headVersion: version.mergeBasis.headVersion }
+        : null,
     }));
   }
 
-  publish(id, expected, snapshot, note, clock) {
+  publish(id, expected, snapshot, note, clock, mergeBasis = null) {
     const publication = this.#queue.then(async () => {
       const state = copy(this.#state);
       const record = this.#record(state, id);
@@ -143,6 +146,7 @@ export class Ledger {
         note,
         snapshot: copy(snapshot),
       };
+      if (mergeBasis) version.mergeBasis = copy(mergeBasis);
       record.versions.push(version);
       await this.save(state);
       this.#state = state;

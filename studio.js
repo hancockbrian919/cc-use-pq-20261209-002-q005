@@ -30,6 +30,11 @@ switch (command) {
     await verify();
     break;
   }
+  case 'exercise': {
+    const { verifyExercise } = await import('./checks/exercise005.js');
+    await verifyExercise();
+    break;
+  }
   default:
     throw new Error('可用命令为 serve、build 与 verify');
 }

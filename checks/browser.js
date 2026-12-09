@@ -11,7 +11,7 @@ export function launchBrowser() {
   });
 }
 
-async function viewReady(page, view) {
+export async function viewReady(page, view) {
   await page.waitForFunction(
       name => document.querySelector('#view [role=alert]') ||
       (document.querySelector('#view')?.dataset.view === name && document.querySelector('#status').textContent === ''),
@@ -20,7 +20,7 @@ async function viewReady(page, view) {
   assert.equal(await page.locator('#view [role=alert]').count(), 0, await page.locator('#view').innerText());
 }
 
-async function browserSample(page, cdp, view) {
+export async function browserSample(page, cdp, view) {
   const client = await page.evaluate(name => {
     const view = document.querySelector('#view');
     const bounds = view.getBoundingClientRect();

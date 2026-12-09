@@ -28,6 +28,8 @@ export function clientFor(id, signal) {
     history: () => request(base + '/history', undefined, signal),
     preview: body => request(base + '/preview', body, signal),
     publish: body => request(base + '/publish', body, signal),
+    merge: body => request(base + '/merge', body, signal),
+    mergePublish: body => request(base + '/merge-publish', body, signal),
     trial: body => request(base + '/trial', body, signal),
     exportUrl: version => base + '/export?version=' + encodeURIComponent(version),
   };

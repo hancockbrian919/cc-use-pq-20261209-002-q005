@@ -17,8 +17,14 @@ function issueList(title, issues, kind) {
   );
 }
 
-function showReview(target, review) {
+function showReview(target, review, onMerge) {
   const changes = review.changes;
+  const mergeEntry = review.stale && typeof onMerge === 'function'
+    ? node('div', { className: 'actions merge-entry' },
+      button('进入合入核对', onMerge, 'primary'),
+      node('span', { className: 'muted' }, '草稿基线 v' + review.base + ' 已落后于正式版 v' + review.head +
+        '，可把草稿与最新正式版的改动放到一起核对'))
+    : null;
   target.replaceChildren(...[
     review.stale ? node('p', { className: 'notice error' },
       '编辑基线 v' + review.base + '，当前正式版 v' + review.head) : null,
@@ -28,6 +34,7 @@ function showReview(target, review) {
       changes.added.length + ' 项新增 · ' + changes.changed.length + ' 项修改 · ' +
       changes.removed.length + ' 项删除' + (changes.device ? ' · 更换配列' : '') +
       (changes.gap ? ' · 更新等待时间' : '')) : null,
+    mergeEntry,
   ].filter(Boolean));
 }
 
@@ -130,7 +137,7 @@ export function render(context) {
     try {
       const result = await api.preview({ base: draft.base, draft: draft.snapshot });
       if (!context.active() || revision !== epoch) return;
-      showReview(review, result);
+      showReview(review, result, () => context.openMerge());
       release.disabled = !result.compatible || !result.changed || result.stale;
       sandbox.disabled = !result.compatible;
     } catch (error) {

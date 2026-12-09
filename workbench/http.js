@@ -86,6 +86,12 @@ async function profileRoute(studio, request, reply, url, id, operation) {
     case 'publish':
       requiredMethod(request, 'POST');
       return json(reply, 201, await studio.publish(id, await bodyFrom(request)));
+    case 'merge':
+      requiredMethod(request, 'POST');
+      return json(reply, 200, studio.mergePreview(id, await bodyFrom(request)));
+    case 'merge-publish':
+      requiredMethod(request, 'POST');
+      return json(reply, 201, await studio.mergePublish(id, await bodyFrom(request)));
     case 'trial':
       requiredMethod(request, 'POST');
       return json(reply, 200, studio.trial(id, await bodyFrom(request)));
@@ -135,7 +141,7 @@ export async function createWorkbench(studio, release, log = console) {
         requiredMethod(request, 'GET');
         return json(reply, 200, studio.home());
       }
-      const profile = path.match(/^\/api\/profiles\/([a-z][a-z0-9-]*)(?:\/([a-z]+))?$/);
+      const profile = path.match(/^\/api\/profiles\/([a-z][a-z0-9-]*)(?:\/([a-z][a-z0-9-]*))?$/);
       if (profile) return await profileRoute(studio, request, reply, url, profile[1], profile[2]);
       throw new WorkbenchError(404, 'route', '此路径不存在');
     } catch (error) {

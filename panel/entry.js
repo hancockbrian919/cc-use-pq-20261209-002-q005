@@ -5,6 +5,7 @@ import { renderOverview } from './overview.js';
 const views = {
   overview: async () => ({ render: renderOverview }),
   editor: () => import('./editor.js'),
+  merge: () => import('./merge-view.js'),
   trial: () => import('./trial-view.js'),
 };
 
@@ -86,6 +87,8 @@ async function show(view) {
       saveDraft: draft => drafts.set(id, draft),
       forgetDraft: () => drafts.delete(id),
       openTrial,
+      openMerge: () => show('merge'),
+      openEditor: () => show('editor'),
       published: () => show('overview'),
     };
     await module.render(viewContext);
